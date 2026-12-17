@@ -41,6 +41,10 @@ if not any(isinstance(h, logging.StreamHandler) and not isinstance(h, logging.Fi
     _console_handler = logging.StreamHandler()
     _console_handler.setFormatter(logging.Formatter(_LOG_FORMAT))
     _log_root.addHandler(_console_handler)
+# httpx logs every request URL at INFO, and some providers (Alpha Vantage) take
+# their API key as a query parameter, so those lines put keys in the log.
+for _noisy in ("httpx", "httpcore"):
+    logging.getLogger(_noisy).setLevel(logging.WARNING)
 
 DIST_DIR = Path(__file__).parent.parent / "ui_frontend" / "dist"
 
