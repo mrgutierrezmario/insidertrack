@@ -1,6 +1,6 @@
 """Alert rules + triggered alert events."""
 
-from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query
+from fastapi import APIRouter, BackgroundTasks, Depends, Header, HTTPException, Query, Request
 from routers.access import require_admin
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -62,13 +62,14 @@ def list_types():
 
 @router.get("/rules")
 def list_rules(
+    request: Request,
     x_admin_token: str | None = Header(default=None),
     limit: int = Query(default=200, ge=1, le=500),
     offset: int = Query(default=0, ge=0),
     db: Session = Depends(get_db),
 ):
     from routers.config import _is_admin
-    include_email = _is_admin(x_admin_token)
+    include_email = _is_admin(request, x_admin_token)
     rules = (
         db.query(AlertRule)
         .order_by(AlertRule.created_at.desc())
